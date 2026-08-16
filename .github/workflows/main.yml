@@ -20,14 +20,11 @@ jobs:
       - name: Generate Dynamic Playlist
         run: |
           ls *.mp3 | sed "s/^/file '/;s/$/'/" > dynamic_list.txt
-          cat dynamic_list.txt
 
-      - name: Start High-Quality Streaming
+      - name: Start Professional Streaming
         run: |
-          ffmpeg -re -f concat -safe 0 -i dynamic_list.txt \
-          -stream_loop -1 -i visual.mp4 \
-          -map 0:a -map 1:v \
+          ffmpeg -re -stream_loop -1 -i visual.mp4 -f concat -safe 0 -i dynamic_list.txt \
           -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p \
           -r 30 -g 60 -b:v 3000k -maxrate 3000k -bufsize 6000k \
-          -c:a aac -b:a 128k -ar 44100 \
+          -c:a aac -b:a 128k -ar 44100 -af "aresample=async=1" \
           -f flv rtmp://a.rtmp.youtube.com/live2/${{ secrets.STREAM_KEY }}

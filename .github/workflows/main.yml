@@ -1,4 +1,4 @@
-name: HMS Tone 24/7 Smart Radio Pro
+name: HMS Tone 24/7 Smart Radio Pro Max
 
 on:
   workflow_dispatch:
@@ -19,16 +19,15 @@ jobs:
 
       - name: Generate Dynamic Playlist
         run: |
-          # Ye command folder mein se saare mp3 files ki list khud banati hai
           ls *.mp3 | sed "s/^/file '/;s/$/'/" > dynamic_list.txt
           cat dynamic_list.txt
 
-      - name: Start Professional Streaming
+      - name: Start High-Quality Streaming
         run: |
           ffmpeg -re -f concat -safe 0 -i dynamic_list.txt \
           -stream_loop -1 -i visual.mp4 \
           -map 0:a -map 1:v \
-          -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p \
-          -r 30 -g 60 -b:v 1500k -maxrate 1500k -bufsize 3000k \
+          -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p \
+          -r 30 -g 60 -b:v 3000k -maxrate 3000k -bufsize 6000k \
           -c:a aac -b:a 128k -ar 44100 \
           -f flv rtmp://a.rtmp.youtube.com/live2/${{ secrets.STREAM_KEY }}

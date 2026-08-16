@@ -1,0 +1,31 @@
+name: HMS Tone 24/7 Smart Radio
+
+on:
+  workflow_dispatch: # Taaki tu button daba kar chalu kar sake
+  push:
+    branches: [ main ] # Jab bhi koi naya gaana dalo, apne aap update ho jaye
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Generate Dynamic Playlist
+        run: |
+          # Ye line future-proof hai: saare mp3 apne aap uthayega
+          ls *.mp3 | sed "s/^/file '/;s/$/'/" > dynamic_list.txt
+          cat dynamic_list.txt
+
+      - name: Start Streaming
+        run: |
+          ffmpeg -re -f concat -safe 0 -i dynamic_list.txt -stream_loop -1 -i visual.mp4 \
+          -map 0:a -map 1:v -c:v libx264 -preset ultrafast -b:v 1500k \
+          -maxrate 1500k -bufsize 3000k -c:a aac -b:a 128k -ar 44100 \
+          -f flv rtmp://a.rtmp.youtube.com/live2/${{ secrets.STREAM_KEY }}

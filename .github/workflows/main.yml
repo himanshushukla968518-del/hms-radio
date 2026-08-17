@@ -1,9 +1,12 @@
 name: HMS Tone 24/7 Smart Radio Pro Max
 
 on:
-  workflow_dispatch:
+  schedule:
+    # Ye line har 6 ghante mein apne aap stream restart karegi (Auto-Pilot)
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Taaki tu manual button bhi daba sake
   push:
-    branches: [ main ]
+    branches: [ main ] # Naya gaana upload karte hi chalu ho jaye
 
 jobs:
   stream:
@@ -19,12 +22,14 @@ jobs:
 
       - name: Generate Dynamic Playlist
         run: |
+          # Ye line folder ke saare naye-purane gaano ko apne aap line mein laga degi
           ls *.mp3 | sed "s/^/file '/;s/$/'/" > dynamic_list.txt
+          cat dynamic_list.txt
 
       - name: Start Professional Streaming
         run: |
-          ffmpeg -re -stream_loop -1 -i visual.mp4 -f concat -safe 0 -i dynamic_list.txt \
+          ffmpeg -re -stream_loop -1 -i visual.mp4 -f concat -safe 0 -stream_loop -1 -i dynamic_list.txt \
           -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p \
           -r 30 -g 60 -b:v 3000k -maxrate 3000k -bufsize 6000k \
           -c:a aac -b:a 128k -ar 44100 -af "aresample=async=1" \
-          -f flv rtmp://a.rtmp.youtube.com/live2/${{ secrets.STREAM_KEY }}
+          -map 0:v:0 -map 1:a:0 -f flv rtmp://a.rtmp.youtube.com/live2/${{ secrets.STREAM_KEY }}
